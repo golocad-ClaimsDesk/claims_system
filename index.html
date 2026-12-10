@@ -95,6 +95,20 @@
   .section-title:first-child{margin-top:0;}
 
   canvas{max-width:100%;}
+  .bk-panel{background:var(--panel);border:1px solid var(--ledger-line);border-radius:3px;margin-bottom:16px;overflow:hidden;}
+  .bk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 14px;border-bottom:1px solid var(--ledger-line);border-left:4px solid var(--amber);}
+  .bk-head .bk-name{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;}
+  .bk-head .bk-tot{font-size:22px;font-weight:600;}
+  .bk-head .bk-sub{font-size:12px;color:var(--stamp);}
+  .bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--ledger-line);}
+  .bk-card{background:var(--panel);padding:12px 14px;}
+  .bk-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);margin-bottom:8px;}
+  .bk-row{display:grid;grid-template-columns:minmax(70px,1.2fr) minmax(40px,1fr) auto;gap:8px;align-items:center;font-size:12px;padding:3px 0;}
+  .bk-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bk-bar{height:8px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+  .bk-bar i{display:block;height:100%;border-radius:2px;}
+  .bk-num{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap;}
+  .bk-num small{color:var(--stamp);display:block;font-size:10px;}
   .chart-box{background:var(--panel);border:1px solid var(--ledger-line);border-radius:3px;padding:14px;margin-bottom:8px;}
   .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   @media(max-width:640px){.chart-row{grid-template-columns:1fr;}}
@@ -205,6 +219,7 @@
 
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
+      <div class="section-title">Claims WH Summary</div>
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Total incidents</div><div class="val" id="kpiTotal">—</div></div>
         <div class="kpi"><div class="lbl">Estimated cost</div><div class="val" id="kpiCost">—</div></div>
@@ -222,6 +237,15 @@
         <div class="kpi"><div class="lbl">LM Denied</div><div class="val red" id="kpiLmDenied">—</div><div class="lbl" id="kpiLmDeniedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
       </div>
 
+      <div class="section-title">Damage by WH Summary</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Total Damage by WH</div><div class="val" id="dmKpiTotal">—</div><div class="lbl" id="dmKpiTotalAmt" style="margin-top:4px;font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Valid For Claims</div><div class="val teal" id="dmKpiValid">—</div><div class="lbl" id="dmKpiValidAmt" style="margin-top:4px;color:var(--teal);font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Under Investigation</div><div class="val" id="dmKpiInvest" style="color:var(--gold);">—</div><div class="lbl" id="dmKpiInvestAmt" style="margin-top:4px;color:var(--gold);font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Rejected / Disputed</div><div class="val red" id="dmKpiRejected">—</div><div class="lbl" id="dmKpiRejectedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">72h Window Missed</div><div class="val red" id="dmKpiMissed">—</div><div class="lbl" id="dmKpiMissedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
+      </div>
+
       <div class="section-title">Claims volume comparison — Wrong Fulfilment vs LM vs Damage by WH</div>
       <div class="kpi-grid" id="cmpKpis">
         <div class="kpi"><div class="lbl">Claims WH (Wrong Fulfilment)</div><div class="val" id="cmpWhCount">—</div><div class="lbl" id="cmpWhSub" style="margin-top:4px;font-size:12px;"></div></div>
@@ -229,9 +253,20 @@
         <div class="kpi"><div class="lbl">Claims Damage by WH (Inventory Variance)</div><div class="val" id="cmpDmCount">—</div><div class="lbl" id="cmpDmSub" style="margin-top:4px;font-size:12px;"></div></div>
       </div>
       <div class="row-count" id="cmpNote"></div>
+      <div class="section-title" style="font-size:13px;">Number of claims</div>
       <div class="chart-box"><canvas id="cmpTotalChart" height="170"></canvas></div>
+      <div class="section-title" style="font-size:13px;">Claim amount (₱)</div>
+      <div class="chart-box"><canvas id="cmpAmountChart" height="170"></canvas></div>
+      <div class="table-wrap" style="margin-bottom:12px;"><table>
+        <thead><tr><th>Claim type</th><th>Claims</th><th>% of claims</th><th>Amount</th><th>% of amount</th><th>Avg per claim</th><th>Highest month</th></tr></thead>
+        <tbody id="cmpTableBody"></tbody>
+      </table></div>
       <div class="section-title" style="font-size:13px;">Monthly claims by type</div>
       <div class="chart-box"><canvas id="cmpMonthChart" height="200"></canvas></div>
+
+      <div class="section-title">Breakdown per claim type</div>
+      <div class="row-count" id="bkNote"></div>
+      <div id="bkPanels"></div>
 
       <div class="section-title">Confirmed claims billing status</div>
       <div class="chart-box"><canvas id="statusChart" height="200"></canvas></div>
@@ -451,6 +486,7 @@ let lmData = sortByDateDesc(PAYLOAD.claimsLM || [], 'escalationDate');
 const LOCAL_KEY = 'claims_system_local_entries';
 // Claims Damage by WH: loaded live from the sheet (and cached in this browser so it still shows after a reload)
 let dmWindow = null;   // {start,end} read from the tab's Start/End date cells
+let dmLoadError = '';
 let dmData = (function(){ try{ const c = JSON.parse(localStorage.getItem('claimsDmCache2') || 'null'); if(c && Array.isArray(c.rows)){ dmWindow = c.window || null; return c.rows; } }catch(e){} return []; })();
 
 async function loadLocalEntries(){
@@ -668,6 +704,7 @@ function renderDashboard(){
     data:{labels:typeEntries.map(e=>e[0].length>30?e[0].slice(0,30)+'…':e[0]), datasets:[{data:typeEntries.map(e=>e[1]), backgroundColor:'#5CE897'}]},
     options:{indexAxis:'y', responsive:true, plugins:{legend:{display:false}, datalabels:{display:false}}, scales:{x:{beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'}}, y:{grid:{display:false}}}}
   });
+  renderDmSummary();
   renderCompare();
 }
 
@@ -1348,8 +1385,8 @@ async function doRefresh(){
       }catch(e){ console.warn('Inventory Variance links not read:', e); }
       dmData = groupDm(built.raw); dmWindow = built.window;
       try{ localStorage.setItem('claimsDmCache2', JSON.stringify({rows: dmData, window: dmWindow})); }catch(e){}
-      dmNote = `, ${dmData.length} damage-by-WH incidents`;
-    }catch(e){ console.warn('Inventory Variance not loaded:', e); dmNote = ' (Inventory Variance not loaded: ' + e.message.slice(0,90) + ')'; }
+      dmLoadError = ''; dmNote = `, ${dmData.length} damage-by-WH incidents`;
+    }catch(e){ console.warn('Inventory Variance not loaded:', e); dmLoadError = String(e && e.message || e).slice(0,140); dmNote = ' (Inventory Variance not loaded: ' + dmLoadError.slice(0,90) + ')'; }
 
     const whRows = rowsFromValuesGrid(whGrid, 1).filter(r => r['Claim ID under Ticket#'] || r['Order Number']);
     const ccRows = rowsFromValuesGrid(ccGrid, 1).filter(r => r['Claim ID under Ticket#'] || r['Order Number']);
@@ -1786,6 +1823,107 @@ document.getElementById('downloadDmBtn').addEventListener('click', () => {
   downloadCsv(`claims_damage_by_wh_${todayLocalStr()}.csv`, headers, data);
 });
 
+
+// ---- Dashboard: Damage by WH Summary (Inventory Variance) ----
+function renderDmSummary(){
+  const ids = ['Total','Valid','Invest','Rejected','Missed'];
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  if(!dmData.length){
+    ids.forEach(k => { set('dmKpi' + k, '—'); });
+    set('dmKpiTotalAmt', dmLoadError ? ('Hindi na-load: ' + dmLoadError) : 'Sign in & i-click ang Refresh from sheet para ma-load ang Inventory Variance');
+    ['ValidAmt','InvestAmt','RejectedPct','MissedPct'].forEach(k => set('dmKpi' + k, ''));
+    return;
+  }
+  const norm = r => String(r.claimsRemarks || '').toLowerCase();
+  const sum = rows => rows.reduce((t, r) => t + (dmValue(r) || 0), 0);
+  const total = dmData.length;
+  const valid = dmData.filter(r => norm(r).indexOf('valid') === 0);
+  const invest = dmData.filter(r => norm(r).indexOf('under investigation') === 0);
+  const rejected = dmData.filter(r => /reject|disput/.test(norm(r)));
+  const missed = dmData.filter(r => /^missed/i.test(r.win72 || ''));
+  const pct = n => total ? Math.round(n / total * 100) + '% of total' : '';
+  set('dmKpiTotal', total); set('dmKpiTotalAmt', fmtPHP(sum(dmData)));
+  set('dmKpiValid', valid.length); set('dmKpiValidAmt', fmtPHP(sum(valid)));
+  set('dmKpiInvest', invest.length); set('dmKpiInvestAmt', fmtPHP(sum(invest)));
+  set('dmKpiRejected', rejected.length); set('dmKpiRejectedPct', pct(rejected.length) + (rejected.length ? ' · ' + fmtPHP(sum(rejected)) : ''));
+  set('dmKpiMissed', missed.length); set('dmKpiMissedPct', pct(missed.length));
+}
+
+// ---- Dashboard: breakdown per claim type (Claims WH / Claims LM / Inventory Variance) ----
+function bkGroup(items, topN){
+  // items: [{k, amt}] -> [{label,count,amount}] biggest first. Spelling/case variants ("Lost"/"LOST", "Mood Food"/"Moodfood") are merged;
+  // the long tail is folded into "Others".
+  const m = {};
+  items.forEach(it => {
+    const raw = String(it.k === null || it.k === undefined ? '' : it.k).trim() || '(blank)';
+    const key = raw === '(blank)' ? raw : (raw.toLowerCase().replace(/[^a-z0-9]+/g, '') || raw.toLowerCase());
+    if(!m[key]) m[key] = { label: raw, count: 0, amount: 0, forms: {} };
+    const g = m[key];
+    g.count += 1; g.amount += it.amt || 0;
+    g.forms[raw] = (g.forms[raw] || 0) + 1;
+    if(g.forms[raw] > g.forms[g.label]) g.label = raw;   // show the most common spelling
+  });
+  let a = Object.values(m).sort((x, y) => y.count - x.count || y.amount - x.amount);
+  if(topN && a.length > topN){
+    const rest = a.slice(topN);
+    a = a.slice(0, topN);
+    a.push({ label: `Others (${rest.length})`, count: rest.reduce((t, x) => t + x.count, 0), amount: rest.reduce((t, x) => t + x.amount, 0) });
+  }
+  return a;
+}
+function bkCard(title, list, total, color){
+  if(!list.length) return `<div class="bk-card"><div class="bk-title">${dmEsc(title)}</div><div style="font-size:12px;color:var(--stamp);">No data</div></div>`;
+  const max = Math.max(...list.map(x => x.count), 1);
+  const rows = list.map(x => `<div class="bk-row" title="${dmEsc(x.label)}">
+      <span class="bk-label">${dmEsc(x.label)}</span>
+      <span class="bk-bar"><i style="width:${Math.max(3, Math.round(x.count / max * 100))}%;background:${color};"></i></span>
+      <span class="bk-num">${x.count} <span style="color:var(--stamp);">(${total ? Math.round(x.count / total * 100) : 0}%)</span><small>${fmtPHP(x.amount)}</small></span>
+    </div>`).join('');
+  return `<div class="bk-card"><div class="bk-title">${dmEsc(title)}</div>${rows}</div>`;
+}
+function bkPanel(name, color, rows, amtFn, cards, emptyMsg){
+  const total = rows.length;
+  const amount = rows.reduce((t, r) => t + (amtFn(r) || 0), 0);
+  const body = total
+    ? `<div class="bk-grid">${cards.map(c => bkCard(c.title, c.list, c.total !== undefined ? c.total : total, color)).join('')}</div>`
+    : `<div style="padding:14px;font-size:12px;color:var(--stamp);">${dmEsc(emptyMsg || 'No data')}</div>`;
+  return `<div class="bk-panel"><div class="bk-head" style="border-left-color:${color};">
+      <span class="bk-name" style="color:${color};">${dmEsc(name)}</span><span class="bk-tot">${total}</span>
+      <span class="bk-sub">claims · ${fmtPHP(amount)}</span></div>${body}</div>`;
+}
+function renderBreakdown(sets){
+  const el = document.getElementById('bkPanels');
+  if(!el) return;
+  sets = sets || computeCompare();
+  const wh = sets[0], lm = sets[1], dm = sets[2];
+  const ivAgencies = [];
+  dm.rows.forEach(r => {
+    const list = (r.agencies && r.agencies.length) ? r.agencies : [{ name: r.chargeTo || '', share: dmValue(r) }];
+    list.forEach(a => ivAgencies.push({ k: String(a.name || '').trim().toUpperCase(), amt: a.share || 0 }));
+  });
+  el.innerHTML =
+    bkPanel('Claims WH (Wrong Fulfilment)', wh.color, wh.rows, r => r.estCost, [
+      { title: 'By status', list: bkGroup(wh.rows.map(r => ({ k: r.currentStatus, amt: r.estCost })), 8) },
+      { title: 'By agency', list: bkGroup(wh.rows.filter(r => r.agency !== 'All').map(r => ({ k: r.agency, amt: r.estCost })), 8) },
+      { title: 'By incident type', list: bkGroup(wh.rows.map(r => ({ k: r.incidentType, amt: r.estCost })), 8) },
+      { title: 'Top brands', list: bkGroup(wh.rows.map(r => ({ k: r.brand, amt: r.estCost })), 8) }
+    ]) +
+    bkPanel('Claims LM', lm.color, lm.rows, r => r.declaredValue, [
+      { title: 'By claims status', list: bkGroup(lm.rows.map(r => ({ k: r.claimsStatus, amt: r.declaredValue })), 8) },
+      { title: 'By 3PL', list: bkGroup(lm.rows.map(r => ({ k: r.lm3pl, amt: r.declaredValue })), 8) },
+      { title: 'By escalation', list: bkGroup(lm.rows.map(r => ({ k: r.escalation, amt: r.declaredValue })), 8) },
+      { title: 'Top brands', list: bkGroup(lm.rows.map(r => ({ k: r.brand, amt: r.declaredValue })), 8) }
+    ]) +
+    bkPanel('Inventory Variance (Claims Damage by WH)', dm.color, dm.rows, r => dmValue(r), [
+      { title: 'By claims remarks', list: bkGroup(dm.rows.map(r => ({ k: r.claimsRemarks, amt: dmValue(r) })), 8) },
+      { title: 'Charged to (agency share)', list: bkGroup(ivAgencies, 8), total: ivAgencies.length },
+      { title: 'By reason', list: bkGroup(dm.rows.map(r => ({ k: r.reason, amt: dmValue(r) })), 8) },
+      { title: 'Top brands', list: bkGroup(dm.rows.map(r => ({ k: r.brand, amt: dmValue(r) })), 8) }
+    ], dmData.length ? 'No Inventory Variance claims in 2026.' : 'Sign in & Refresh to load Inventory Variance.');
+  document.getElementById('bkNote').textContent =
+    '2026 claims. Each list shows the number of claims (with % of that claim type) and the peso amount. WH = estimated cost, LM = declared value, Inventory Variance = claimable amount (one claim per incident; "Charged to" counts each agency it is split with).';
+}
+
 // ---- Dashboard: which claim type is biggest? ----
 function computeCompare(){
   const yr = r => /^2026/.test(r || '');
@@ -1811,7 +1949,7 @@ function renderCompare(){
     document.getElementById(id + 'Count').style.color = (loaded && total && x === top) ? 'var(--gold)' : '';
   });
   const winTxt = dmWindow && (dmWindow.start || dmWindow.end) ? ` Damage by WH only covers ${dmWindow.start || '?'} to ${dmWindow.end || '?'} (the date range set in that tab).` : '';
-  document.getElementById('cmpNote').textContent = (dmData.length && total ? `Highest: ${top.label} (${top.count} of ${total} claims, 2026).` : 'Counts are 2026 claims by escalation / reported date.') + ' Damage by WH = incidents from the Inventory Variance tab (rows split per agency are merged into one).' + winTxt;
+  document.getElementById('cmpNote').textContent = (dmData.length && total ? `Most claims: ${top.label} (${top.count} of ${total}). Highest amount: ${(sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).label} (${fmtPHP((sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).amount)}).` : 'Counts are 2026 claims by escalation / reported date.') + ' Damage by WH = incidents from the Inventory Variance tab (rows split per agency are merged into one).' + winTxt;
 
   destroyChart('cmpTotal');
   _charts.cmpTotal = new Chart(document.getElementById('cmpTotalChart'), {
@@ -1822,6 +1960,31 @@ function renderCompare(){
       layout:{ padding:{ right:36 } },
       scales:{ x:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} }, y:{ grid:{display:false} } } }
   });
+
+  // amount comparison + side-by-side table
+  const totalAmt = sets.reduce((t, x) => t + (x.amount || 0), 0);
+  const topAmt = sets.slice().sort((a, b) => (b.amount || 0) - (a.amount || 0))[0];
+  destroyChart('cmpAmount');
+  _charts.cmpAmount = new Chart(document.getElementById('cmpAmountChart'), {
+    type:'bar',
+    data:{ labels: sets.map(x => x.label), datasets:[{ data: sets.map(x => Math.round((x.amount || 0) * 100) / 100), backgroundColor: sets.map(x => x.color), borderRadius:4 }] },
+    options:{ indexAxis:'y', responsive:true, plugins:{ legend:{display:false},
+      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ family:"'IBM Plex Mono', monospace", size:12, weight:'600' }, formatter: v => '₱' + Number(v).toLocaleString('en-US', {maximumFractionDigits:0}) } },
+      layout:{ padding:{ right:80 } },
+      scales:{ x:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} }, y:{ grid:{display:false} } } }
+  });
+  const tb = document.getElementById('cmpTableBody');
+  tb.innerHTML = sets.map(x => {
+    const byMonth = {};
+    x.rows.forEach(r => { const d = (x.date(r) || '').slice(0,7); if(d) byMonth[d] = (byMonth[d] || 0) + 1; });
+    const best = Object.entries(byMonth).sort((a, b) => b[1] - a[1])[0];
+    const loaded = x.key !== 'dm' || dmData.length > 0;
+    const crown = (k) => k ? ' <span style="color:var(--gold);">★</span>' : '';
+    return `<tr><td><span class="dot" style="background:${x.color};display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;"></span>${dmEsc(x.label)}</td>
+      <td>${loaded ? x.count : '—'}${crown(loaded && total && x === top)}</td><td>${loaded && total ? Math.round(x.count / total * 100) + '%' : '—'}</td>
+      <td>${loaded ? fmtPHP(x.amount) : '—'}${crown(loaded && totalAmt && x === topAmt)}</td><td>${loaded && totalAmt ? Math.round((x.amount || 0) / totalAmt * 100) + '%' : '—'}</td>
+      <td>${loaded && x.count ? fmtPHP((x.amount || 0) / x.count) : '—'}</td><td>${best ? best[0] + ' (' + best[1] + ')' : '—'}</td></tr>`;
+  }).join('') + `<tr><td colspan="7" style="color:var(--stamp);font-size:11px;">★ = highest. Counts and amounts are 2026 claims.</td></tr>`;
 
   const monthSet = new Set();
   sets.forEach(x => x.rows.forEach(r => { const d = x.date(r); if(d) monthSet.add(d.slice(0,7)); }));
@@ -1835,6 +1998,7 @@ function renderCompare(){
       datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ size:10 }, formatter: v => v > 0 ? v : '' } },
       scales:{ x:{ grid:{display:false} }, y:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} } } }
   });
+  renderBreakdown(sets);
 }
 
 // ---- Init ----
