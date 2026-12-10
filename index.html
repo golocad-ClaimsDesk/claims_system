@@ -1943,7 +1943,7 @@ function renderCompare(){
   sets.forEach(x => {
     const id = {wh:'cmpWh', lm:'cmpLm', dm:'cmpDm'}[x.key];
     const loaded = x.key !== 'dm' || dmData.length > 0;
-    document.getElementById(id + 'Count').textContent = loaded ? x.count : '—';
+    document.getElementById(id + 'Count').innerHTML = loaded ? x.count + (total ? ' <span style="font-size:0.6em;opacity:.85;">· ' + Math.round(x.count / total * 100) + '%</span>' : '') : '—';
     const amt = fmtPHP(x.amount) + (x.key === 'dm' ? ' (claimable amount)' : '');
     document.getElementById(id + 'Sub').textContent = loaded ? `${pctOf(x)} · ${amt}` : 'Sign in & Refresh to load';
     document.getElementById(id + 'Count').style.color = (loaded && total && x === top) ? 'var(--gold)' : '';
