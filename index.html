@@ -261,7 +261,7 @@
         <thead><tr><th>Claim type</th><th>Claims</th><th>% of claims</th><th>Amount</th><th>% of amount</th><th>Avg per claim</th><th>Highest month</th></tr></thead>
         <tbody id="cmpTableBody"></tbody>
       </table></div>
-      <div class="section-title" style="font-size:13px;">Monthly claims by type</div>
+      <div class="section-title" style="font-size:13px;">Monthly claims by type (% = share of that month)</div>
       <div class="chart-box"><canvas id="cmpMonthChart" height="200"></canvas></div>
 
       <div class="section-title">Breakdown per claim type</div>
@@ -1956,8 +1956,8 @@ function renderCompare(){
     type:'bar',
     data:{ labels: sets.map(x => x.label), datasets:[{ data: sets.map(x => x.count), backgroundColor: sets.map(x => x.color), borderRadius:4 }] },
     options:{ indexAxis:'y', responsive:true, plugins:{ legend:{display:false},
-      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ family:"'IBM Plex Mono', monospace", size:12, weight:'600' }, formatter: v => v } },
-      layout:{ padding:{ right:36 } },
+      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ family:"'IBM Plex Mono', monospace", size:12, weight:'600' }, formatter: v => v + (total ? ' (' + Math.round(v / total * 100) + '%)' : '') } },
+      layout:{ padding:{ right:80 } },
       scales:{ x:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} }, y:{ grid:{display:false} } } }
   });
 
@@ -1969,8 +1969,8 @@ function renderCompare(){
     type:'bar',
     data:{ labels: sets.map(x => x.label), datasets:[{ data: sets.map(x => Math.round((x.amount || 0) * 100) / 100), backgroundColor: sets.map(x => x.color), borderRadius:4 }] },
     options:{ indexAxis:'y', responsive:true, plugins:{ legend:{display:false},
-      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ family:"'IBM Plex Mono', monospace", size:12, weight:'600' }, formatter: v => '₱' + Number(v).toLocaleString('en-US', {maximumFractionDigits:0}) } },
-      layout:{ padding:{ right:80 } },
+      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ family:"'IBM Plex Mono', monospace", size:12, weight:'600' }, formatter: v => '₱' + Number(v).toLocaleString('en-US', {maximumFractionDigits:0}) + (totalAmt ? ' (' + Math.round(v / totalAmt * 100) + '%)' : '') } },
+      layout:{ padding:{ right:130 } },
       scales:{ x:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} }, y:{ grid:{display:false} } } }
   });
   const tb = document.getElementById('cmpTableBody');
@@ -1995,7 +1995,7 @@ function renderCompare(){
     data:{ labels: months, datasets: sets.map(x => ({ label: x.label, backgroundColor: x.color, borderRadius:3,
       data: months.map(m => x.rows.filter(r => (x.date(r) || '').slice(0,7) === m).length) })) },
     options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10.5} } },
-      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ size:10 }, formatter: v => v > 0 ? v : '' } },
+      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ size:10 }, formatter: (v, ctx) => { if(!(v > 0)) return ''; const mt = ctx.chart.data.datasets.reduce((t, d) => t + (d.data[ctx.dataIndex] || 0), 0); return v + ' (' + Math.round(v / mt * 100) + '%)'; } } },
       scales:{ x:{ grid:{display:false} }, y:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} } } }
   });
   renderBreakdown(sets);
