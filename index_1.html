@@ -311,13 +311,13 @@
         <div id="eodLmRows"></div>
         <div class="line-row" style="margin-top:4px;"><span class="line-label" style="font-weight:600;">Total LM Claims Filing</span><span class="line-value" id="eodLmTotal" style="font-size:15px;">—</span></div>
 
-        <div class="line-row" style="border-bottom:none;padding-top:14px;padding-bottom:0;"><span class="line-label" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);">LM Claims Collected — Selected Date</span></div>
-        <div id="eodLmCollRows"></div>
-        <div class="line-row" style="margin-top:4px;"><span class="line-label" style="font-weight:600;">Total LM Claims Collected</span><span class="line-value" id="eodLmCollTotal" style="font-size:15px;color:var(--teal);">—</span></div>
-
         <div class="line-row" style="border-bottom:none;padding-top:14px;padding-bottom:0;"><span class="line-label" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);">Inventory Variance Claims Filing — Selected Date</span></div>
         <div id="eodIvRows"></div>
         <div class="line-row" style="margin-top:4px;"><span class="line-label" style="font-weight:600;">Total Inventory Variance Claims Filing</span><span class="line-value" id="eodIvTotal" style="font-size:15px;">—</span></div>
+
+        <div class="line-row" style="border-bottom:none;padding-top:14px;padding-bottom:0;"><span class="line-label" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);">LM Claims Collected — Selected Date</span></div>
+        <div id="eodLmCollRows"></div>
+        <div class="line-row" style="margin-top:4px;"><span class="line-label" style="font-weight:600;">Total LM Claims Collected</span><span class="line-value" id="eodLmCollTotal" style="font-size:15px;color:var(--teal);">—</span></div>
 
         <div class="line-row" style="border-bottom:none;padding-top:14px;padding-bottom:0;"><span class="line-label" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);">Freshdesk Tickets</span></div>
         <div class="line-row"><span class="line-label">Received tickets</span><input class="amt" id="eodTixReceived" type="number" min="0" step="1" placeholder="0" style="width:90px;"></div>
@@ -1184,13 +1184,13 @@ LM Claims Filing
 ${lmFilingLines}
 Total LM Claims Filing: ${lmTotal}
 
-LM Claims Collected
-${lmCollected}
-Total LM Claims Collected: ${lmCollTotal}
-
 Inventory Variance Claims Filing
 ${ivFilingLines}
 Total Inventory Variance Claims Filing: ${ivTotal}
+
+LM Claims Collected
+${lmCollected}
+Total LM Claims Collected: ${lmCollTotal}
 
 Freshdesk Tickets
 Received: ${tixReceived}
