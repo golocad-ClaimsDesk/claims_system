@@ -237,20 +237,20 @@
         <div class="kpi"><div class="lbl">LM Denied</div><div class="val red" id="kpiLmDenied">—</div><div class="lbl" id="kpiLmDeniedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
       </div>
 
-      <div class="section-title">Damage by WH Summary</div>
+      <div class="section-title">Inventory Variance Summary</div>
       <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">Total Damage by WH</div><div class="val" id="dmKpiTotal">—</div><div class="lbl" id="dmKpiTotalAmt" style="margin-top:4px;font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Total Inventory Variance</div><div class="val" id="dmKpiTotal">—</div><div class="lbl" id="dmKpiTotalAmt" style="margin-top:4px;font-size:12px;"></div></div>
         <div class="kpi"><div class="lbl">Valid For Claims</div><div class="val teal" id="dmKpiValid">—</div><div class="lbl" id="dmKpiValidAmt" style="margin-top:4px;color:var(--teal);font-size:12px;"></div></div>
         <div class="kpi"><div class="lbl">Under Investigation</div><div class="val" id="dmKpiInvest" style="color:var(--gold);">—</div><div class="lbl" id="dmKpiInvestAmt" style="margin-top:4px;color:var(--gold);font-size:12px;"></div></div>
         <div class="kpi"><div class="lbl">Rejected / Disputed</div><div class="val red" id="dmKpiRejected">—</div><div class="lbl" id="dmKpiRejectedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
         <div class="kpi"><div class="lbl">72h Window Missed</div><div class="val red" id="dmKpiMissed">—</div><div class="lbl" id="dmKpiMissedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
       </div>
 
-      <div class="section-title">Claims volume comparison — Wrong Fulfilment vs LM vs Damage by WH</div>
+      <div class="section-title">Claims volume comparison — Wrong Fulfilment vs LM vs Inventory Variance</div>
       <div class="kpi-grid" id="cmpKpis">
         <div class="kpi"><div class="lbl">Claims WH (Wrong Fulfilment)</div><div class="val" id="cmpWhCount">—</div><div class="lbl" id="cmpWhSub" style="margin-top:4px;font-size:12px;"></div></div>
         <div class="kpi"><div class="lbl">Claims LM</div><div class="val" id="cmpLmCount">—</div><div class="lbl" id="cmpLmSub" style="margin-top:4px;font-size:12px;"></div></div>
-        <div class="kpi"><div class="lbl">Claims Damage by WH (Inventory Variance)</div><div class="val" id="cmpDmCount">—</div><div class="lbl" id="cmpDmSub" style="margin-top:4px;font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Claims Inventory Variance</div><div class="val" id="cmpDmCount">—</div><div class="lbl" id="cmpDmSub" style="margin-top:4px;font-size:12px;"></div></div>
       </div>
       <div class="row-count" id="cmpNote"></div>
       <div class="section-title" style="font-size:13px;">Number of claims</div>
@@ -1387,7 +1387,7 @@ async function doRefresh(){
       try{ localStorage.setItem('claimsIvCache1', JSON.stringify({ headers: ivHeaders, rows: ivRows })); }catch(e){ console.warn('Inventory Variance cache not saved:', e); }
       dmData = groupDm(built.raw); dmWindow = built.window;
       try{ localStorage.setItem('claimsDmCache2', JSON.stringify({rows: dmData, window: dmWindow})); }catch(e){}
-      dmLoadError = ''; dmNote = `, ${dmData.length} damage-by-WH incidents`;
+      dmLoadError = ''; dmNote = `, ${dmData.length} Inventory Variance incidents`;
     }catch(e){ console.warn('Inventory Variance not loaded:', e); dmLoadError = String(e && e.message || e).slice(0,140); dmNote = ' (Inventory Variance not loaded: ' + dmLoadError.slice(0,90) + ')'; }
 
     const whRows = rowsFromValuesGrid(whGrid, 1).filter(r => r['Claim ID under Ticket#'] || r['Order Number']);
@@ -1908,7 +1908,7 @@ function renderBreakdown(sets){
       { title: 'By escalation', list: bkGroup(lm.rows.map(r => ({ k: r.escalation, amt: r.declaredValue })), 8) },
       { title: 'Top brands', list: bkGroup(lm.rows.map(r => ({ k: r.brand, amt: r.declaredValue })), 8) }
     ]) +
-    bkPanel('Inventory Variance (Claims Damage by WH)', dm.color, dm.rows, r => dmValue(r), [
+    bkPanel('Inventory Variance', dm.color, dm.rows, r => dmValue(r), [
       { title: 'By claims remarks', list: bkGroup(dm.rows.map(r => ({ k: r.claimsRemarks, amt: dmValue(r) })), 8) },
       { title: 'Charged to (agency share)', list: bkGroup(ivAgencies, 8), total: ivAgencies.length },
       { title: 'By reason', list: bkGroup(dm.rows.map(r => ({ k: r.reason, amt: dmValue(r) })), 8) },
@@ -1924,7 +1924,7 @@ function computeCompare(){
   const sets = [
     { key:'wh', label:'Claims WH (Wrong Fulfilment)', color:'#24D467', rows: whData.filter(r => yr(r.dateReported)), date: r => r.dateReported, amt: r => r.estCost || 0 },
     { key:'lm', label:'Claims LM', color:'#5AC3FF', rows: lmData.filter(r => yr(r.escalationDate)), date: r => r.escalationDate, amt: r => r.declaredValue || 0 },
-    { key:'dm', label:'Claims Damage by WH', color:'#F2B84D', rows: dmData.filter(r => isDmClaim(r) && yr(r.date)), date: r => r.date, amt: r => dmValue(r) || 0 }
+    { key:'dm', label:'Inventory Variance', color:'#F2B84D', rows: dmData.filter(r => isDmClaim(r) && yr(r.date)), date: r => r.date, amt: r => dmValue(r) || 0 }
   ];
   sets.forEach(x => { x.count = x.rows.length; x.amount = x.amt ? x.rows.reduce((s,r) => s + x.amt(r), 0) : null; });
   return sets;
@@ -1942,8 +1942,8 @@ function renderCompare(){
     document.getElementById(id + 'Sub').textContent = loaded ? `${pctOf(x)} · ${amt}` : 'Sign in & Refresh to load';
     document.getElementById(id + 'Count').style.color = (loaded && total && x === top) ? 'var(--gold)' : '';
   });
-  const winTxt = dmWindow && (dmWindow.start || dmWindow.end) ? ` Damage by WH only covers ${dmWindow.start || '?'} to ${dmWindow.end || '?'} (the date range set in that tab).` : '';
-  document.getElementById('cmpNote').textContent = (dmData.length && total ? `Most claims: ${top.label} (${top.count} of ${total}). Highest amount: ${(sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).label} (${fmtPHP((sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).amount)}).` : 'Counts are 2026 claims by escalation / reported date.') + ' Damage by WH = incidents from the Inventory Variance tab (rows split per agency are merged into one).' + winTxt;
+  const winTxt = dmWindow && (dmWindow.start || dmWindow.end) ? ` Inventory Variance only covers ${dmWindow.start || '?'} to ${dmWindow.end || '?'} (the date range set in that tab).` : '';
+  document.getElementById('cmpNote').textContent = (dmData.length && total ? `Most claims: ${top.label} (${top.count} of ${total}). Highest amount: ${(sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).label} (${fmtPHP((sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).amount)}).` : 'Counts are 2026 claims by escalation / reported date.') + ' Inventory Variance = incidents from the Inventory Variance tab (rows split per agency are merged into one).' + winTxt;
 
   destroyChart('cmpTotal');
   _charts.cmpTotal = new Chart(document.getElementById('cmpTotalChart'), {
