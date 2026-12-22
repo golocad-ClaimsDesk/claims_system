@@ -95,6 +95,20 @@
   .section-title:first-child{margin-top:0;}
 
   canvas{max-width:100%;}
+  .bk-panel{background:var(--panel);border:1px solid var(--ledger-line);border-radius:3px;margin-bottom:16px;overflow:hidden;}
+  .bk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 14px;border-bottom:1px solid var(--ledger-line);border-left:4px solid var(--amber);}
+  .bk-head .bk-name{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;}
+  .bk-head .bk-tot{font-size:22px;font-weight:600;}
+  .bk-head .bk-sub{font-size:12px;color:var(--stamp);}
+  .bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--ledger-line);}
+  .bk-card{background:var(--panel);padding:12px 14px;}
+  .bk-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);margin-bottom:8px;}
+  .bk-row{display:grid;grid-template-columns:minmax(70px,1.2fr) minmax(40px,1fr) auto;gap:8px;align-items:center;font-size:12px;padding:3px 0;}
+  .bk-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bk-bar{height:8px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+  .bk-bar i{display:block;height:100%;border-radius:2px;}
+  .bk-num{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap;}
+  .bk-num small{color:var(--stamp);display:block;font-size:10px;}
   .chart-box{background:var(--panel);border:1px solid var(--ledger-line);border-radius:3px;padding:14px;margin-bottom:8px;}
   .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   @media(max-width:640px){.chart-row{grid-template-columns:1fr;}}
@@ -195,6 +209,7 @@
           <div class="tab" data-view="tracker">Tracker</div>
           <div class="tab" data-view="confirmed">Confirmed Claims</div>
           <div class="tab" data-view="lm">Claims LM</div>
+          <div class="tab" data-view="damage">Inventory Variance</div>
         </div>
         <button class="btn ghost" id="googleSignInBtn" style="font-size:11px;">🔐 Sign in with Google</button>
         <button class="btn" id="refreshBtn" style="font-size:11px;">↻ Refresh from sheet</button>
@@ -204,6 +219,7 @@
 
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
+      <div class="section-title">Claims WH Summary</div>
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Total incidents</div><div class="val" id="kpiTotal">—</div></div>
         <div class="kpi"><div class="lbl">Estimated cost</div><div class="val" id="kpiCost">—</div></div>
@@ -220,6 +236,37 @@
         <div class="kpi"><div class="lbl">LM For Collection</div><div class="val" id="kpiLmForCollection" style="color:var(--gold);">—</div><div class="lbl" id="kpiLmForCollectionAmt" style="margin-top:4px;color:var(--gold);font-size:12px;"></div></div>
         <div class="kpi"><div class="lbl">LM Denied</div><div class="val red" id="kpiLmDenied">—</div><div class="lbl" id="kpiLmDeniedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
       </div>
+
+      <div class="section-title">Damage by WH Summary</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Total Damage by WH</div><div class="val" id="dmKpiTotal">—</div><div class="lbl" id="dmKpiTotalAmt" style="margin-top:4px;font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Valid For Claims</div><div class="val teal" id="dmKpiValid">—</div><div class="lbl" id="dmKpiValidAmt" style="margin-top:4px;color:var(--teal);font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Under Investigation</div><div class="val" id="dmKpiInvest" style="color:var(--gold);">—</div><div class="lbl" id="dmKpiInvestAmt" style="margin-top:4px;color:var(--gold);font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Rejected / Disputed</div><div class="val red" id="dmKpiRejected">—</div><div class="lbl" id="dmKpiRejectedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">72h Window Missed</div><div class="val red" id="dmKpiMissed">—</div><div class="lbl" id="dmKpiMissedPct" style="margin-top:4px;color:var(--red);font-size:12px;"></div></div>
+      </div>
+
+      <div class="section-title">Claims volume comparison — Wrong Fulfilment vs LM vs Damage by WH</div>
+      <div class="kpi-grid" id="cmpKpis">
+        <div class="kpi"><div class="lbl">Claims WH (Wrong Fulfilment)</div><div class="val" id="cmpWhCount">—</div><div class="lbl" id="cmpWhSub" style="margin-top:4px;font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Claims LM</div><div class="val" id="cmpLmCount">—</div><div class="lbl" id="cmpLmSub" style="margin-top:4px;font-size:12px;"></div></div>
+        <div class="kpi"><div class="lbl">Claims Damage by WH (Inventory Variance)</div><div class="val" id="cmpDmCount">—</div><div class="lbl" id="cmpDmSub" style="margin-top:4px;font-size:12px;"></div></div>
+      </div>
+      <div class="row-count" id="cmpNote"></div>
+      <div class="section-title" style="font-size:13px;">Number of claims</div>
+      <div class="chart-box"><canvas id="cmpTotalChart" height="170"></canvas></div>
+      <div class="section-title" style="font-size:13px;">Claim amount (₱)</div>
+      <div class="chart-box"><canvas id="cmpAmountChart" height="170"></canvas></div>
+      <div class="table-wrap" style="margin-bottom:12px;"><table>
+        <thead><tr><th>Claim type</th><th>Claims</th><th>% of claims</th><th>Amount</th><th>% of amount</th><th>Avg per claim</th><th>Highest month</th></tr></thead>
+        <tbody id="cmpTableBody"></tbody>
+      </table></div>
+      <div class="section-title" style="font-size:13px;">Monthly claims by type (% = share of that month)</div>
+      <div class="chart-box"><canvas id="cmpMonthChart" height="200"></canvas></div>
+
+      <div class="section-title">Breakdown per claim type</div>
+      <div class="row-count" id="bkNote"></div>
+      <div id="bkPanels"></div>
 
       <div class="section-title">Confirmed claims billing status</div>
       <div class="chart-box"><canvas id="statusChart" height="200"></canvas></div>
@@ -268,7 +315,15 @@
         <div id="eodLmCollRows"></div>
         <div class="line-row" style="margin-top:4px;"><span class="line-label" style="font-weight:600;">Total LM Claims Collected</span><span class="line-value" id="eodLmCollTotal" style="font-size:15px;color:var(--teal);">—</span></div>
 
+        <div class="line-row" style="border-bottom:none;padding-top:14px;padding-bottom:0;"><span class="line-label" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);">Freshdesk Tickets</span></div>
+        <div class="line-row"><span class="line-label">Received tickets</span><input class="amt" id="eodTixReceived" type="number" min="0" step="1" placeholder="0" style="width:90px;"></div>
+        <div class="line-row"><span class="line-label">Open tickets</span><input class="amt" id="eodTixOpen" type="number" min="0" step="1" placeholder="0" style="width:90px;"></div>
+        <div class="line-row"><span class="line-label">Closed tickets</span><input class="amt" id="eodTixClosed" type="number" min="0" step="1" placeholder="0" style="width:90px;"></div>
         <div class="line-row" style="border-bottom:none;padding-top:14px;padding-bottom:0;"><span class="line-label" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--stamp);">Accomplishments</span></div>
+        <div style="margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="eodGmailBtn" type="button" class="btn" style="font-size:12px;">📧 Load from my Sent emails</button>
+          <span id="eodGmailStatus" style="font-size:11.5px;color:var(--stamp);"></span>
+        </div>
         <textarea id="eodAccomplishments" style="width:100%;min-height:90px;font-family:'Inter',sans-serif;font-size:13px;padding:10px;border:1px solid var(--ledger-line);border-radius:3px;background:var(--paper);color:var(--ink);resize:vertical;" placeholder="e.g. Sent Week 4 of August Claims Variance for Credit Note request.
 
 REVMAN: ₱1,083.22
@@ -351,6 +406,25 @@ Total Credit Note Request: ₱1,770.32"></textarea>
       </div>
     </div>
 
+    <!-- CLAIMS DAMAGE BY WH -->
+    <div class="view" id="view-damage">
+      <div class="toolbar">
+        <input type="text" id="dmSearch" placeholder="Search any column (order #, SKU, product, brand, agency...)">
+        <select id="dmBrandFilter"><option value="">All brands</option></select>
+        <select id="dmResFilter"><option value="">All claims remarks</option></select>
+        <select id="dmAgencyFilter"><option value="">All charged to</option></select>
+        <select id="dmWhFilter"><option value="all">Damage by Warehouse: all rows</option><option value="yes">Damage by Warehouse = Yes</option><option value="no">Damage by Warehouse = No / blank</option></select>
+        <button class="btn ghost" id="downloadDmBtn">⬇ Download CSV</button>
+      </div>
+      <div class="row-count" id="dmCount"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="dmHead"></tr></thead>
+          <tbody id="dmTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="footnote">
       Snapshot as of <b id="snapshotDate">—</b>. This is not a live connection — ask Claude to "refresh the claims system" whenever you want updated numbers, and re-upload the new file. New rows logged here in the Tracker are saved to your browser only, not written back to the sheet.
     </div>
@@ -405,6 +479,13 @@ let whData = sortByDateDesc(PAYLOAD.claimsWH.filter(r => !isChargedToLocad(r)), 
 let ccData = sortByDateDesc(PAYLOAD.confirmedClaims, 'reportedDate');
 let lmData = sortByDateDesc(PAYLOAD.claimsLM || [], 'escalationDate');
 const LOCAL_KEY = 'claims_system_local_entries';
+// Claims Damage by WH: loaded live from the sheet (and cached in this browser so it still shows after a reload)
+let dmWindow = null;   // {start,end} read from the tab's Start/End date cells
+let dmLoadError = '';
+// Inventory Variance tab shown as-is (all columns, one row per sheet row), cached in this browser
+let ivHeaders = [], ivRows = [];
+try{ const c = JSON.parse(localStorage.getItem('claimsIvCache1') || 'null'); if(c && Array.isArray(c.rows)){ ivHeaders = c.headers || []; ivRows = c.rows; } }catch(e){}
+let dmData = (function(){ try{ const c = JSON.parse(localStorage.getItem('claimsDmCache2') || 'null'); if(c && Array.isArray(c.rows)){ dmWindow = c.window || null; return c.rows; } }catch(e){} return []; })();
 
 async function loadLocalEntries(){
   try{
@@ -621,6 +702,8 @@ function renderDashboard(){
     data:{labels:typeEntries.map(e=>e[0].length>30?e[0].slice(0,30)+'…':e[0]), datasets:[{data:typeEntries.map(e=>e[1]), backgroundColor:'#5CE897'}]},
     options:{indexAxis:'y', responsive:true, plugins:{legend:{display:false}, datalabels:{display:false}}, scales:{x:{beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'}}, y:{grid:{display:false}}}}
   });
+  renderDmSummary();
+  renderCompare();
 }
 
 // ---- Tracker ----
@@ -859,16 +942,44 @@ function trackLmCollected(){
   }catch(e){}
 }
 
-function computeEodLmCollected(dateStr){
-  const rows = lmData.filter(r => isLmCollected(r) && r.collectedOn === dateStr);
-  const by3pl = {};
-  rows.forEach(r => {
-    const k = r.lm3pl || 'Unspecified';
-    if(!by3pl[k]) by3pl[k] = { count: 0, amount: 0 };
-    by3pl[k].count += 1;
-    by3pl[k].amount += lmCollectedAmount(r);
+// Collected list read from the 'CLAIMS LM (Auto)' tab: Collected Date = column O.
+let lmCollectedAuto = null; // null until a live refresh has loaded the tab
+function buildLmCollectedFromAuto(grid){
+  const hdr = (grid[1] || []).map(h => String(h || '').replace(/\s+/g,' ').trim().toLowerCase());
+  const col = (name, fallback) => { const i = hdr.indexOf(name); return i >= 0 ? i : fallback; };
+  const iDate = col('collected date', 14), iAmt = col('amt received', 18),
+        iClm = col('claimable amount', 9), iDecl = col('declared / insured price', 7),
+        iOrd = col('order #/ tn', 3), iBrand = col('brand', 1), i3pl = 2;
+  const out = [];
+  grid.slice(2).forEach(r => {
+    const d = dateStr(r[iDate]);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    const a = num(r[iAmt]), c = num(r[iClm]), dv = num(r[iDecl]);
+    out.push({
+      date: d, lm3pl: String(r[i3pl] || '').trim() || 'Unspecified',
+      brand: String(r[iBrand] || ''), orderTn: String(r[iOrd] || ''),
+      amount: (a && a > 0) ? a : ((c && c > 0) ? c : (dv && dv > 0 ? dv : 0))
+    });
   });
-  return { n: rows.length, by3pl };
+  return out;
+}
+
+function computeEodLmCollected(dateStr){
+  const by3pl = {};
+  let n = 0;
+  if(lmCollectedAuto !== null){
+    lmCollectedAuto.filter(x => x.date === dateStr).forEach(x => {
+      if(!by3pl[x.lm3pl]) by3pl[x.lm3pl] = { count: 0, amount: 0 };
+      by3pl[x.lm3pl].count += 1; by3pl[x.lm3pl].amount += x.amount; n++;
+    });
+  } else {
+    lmData.filter(r => isLmCollected(r) && r.collectedOn === dateStr).forEach(r => {
+      const k = r.lm3pl || 'Unspecified';
+      if(!by3pl[k]) by3pl[k] = { count: 0, amount: 0 };
+      by3pl[k].count += 1; by3pl[k].amount += lmCollectedAmount(r); n++;
+    });
+  }
+  return { n, by3pl };
 }
 
 function computeEodLmData(dateStr){
@@ -969,7 +1080,7 @@ function renderEodReport(){
   collContainer.innerHTML = '';
   const collEntries = Object.entries(dColl.by3pl);
   if(collEntries.length === 0){
-    collContainer.innerHTML = '<div class="line-row"><span class="line-label" style="color:var(--stamp);">No LM claims collected on this date</span></div>';
+    collContainer.innerHTML = '<div class="line-row"><span class="line-label" style="color:var(--stamp);">' + (lmCollectedAuto === null ? 'Sign in &amp; Refresh to load Collected Date (CLAIMS LM (Auto), col O)' : 'No LM claims collected on this date') + '</span></div>';
   } else {
     collEntries.forEach(([threePl, info]) => {
       const row = document.createElement('div');
@@ -1005,6 +1116,10 @@ function buildEodPlainText(){
   const lmCollected = collLines.length === 0 ? 'No LM claims collected today' : collLines.join('\n');
   const lmCollTotal = document.getElementById('eodLmCollTotal').textContent;
 
+  const tixReceived = (document.getElementById('eodTixReceived').value || '0').trim();
+  const tixOpen = (document.getElementById('eodTixOpen').value || '0').trim();
+  const tixClosed = (document.getElementById('eodTixClosed').value || '0').trim();
+
   return `CLAIMS EOD REPORT – ${dateLabel}
 
 Compliance Summary
@@ -1025,6 +1140,11 @@ LM Claims Collected
 ${lmCollected}
 Total LM Claims Collected: ${lmCollTotal}
 
+Freshdesk Tickets
+Received: ${tixReceived}
+Open: ${tixOpen}
+Closed: ${tixClosed}
+
 Accomplishments
 ${acc || '(none entered)'}
 
@@ -1039,6 +1159,24 @@ document.getElementById('eodSectionToggle').addEventListener('click', () => {
   content.style.display = isHidden ? 'block' : 'none';
   icon.textContent = isHidden ? '▾' : '▸';
 });
+function tixKey(){ return 'claimsEodTix_' + (document.getElementById('eodDate').value || ''); }
+function loadTix(){
+  let v = {};
+  try{ v = JSON.parse(localStorage.getItem(tixKey()) || '{}'); }catch(e){}
+  document.getElementById('eodTixReceived').value = v.received !== undefined ? v.received : '';
+  document.getElementById('eodTixOpen').value = v.open !== undefined ? v.open : '';
+  document.getElementById('eodTixClosed').value = v.closed !== undefined ? v.closed : '';
+}
+function saveTix(){
+  try{ localStorage.setItem(tixKey(), JSON.stringify({
+    received: document.getElementById('eodTixReceived').value,
+    open: document.getElementById('eodTixOpen').value,
+    closed: document.getElementById('eodTixClosed').value })); }catch(e){}
+}
+document.getElementById('eodTixReceived').addEventListener('input', saveTix);
+document.getElementById('eodTixOpen').addEventListener('input', saveTix);
+document.getElementById('eodTixClosed').addEventListener('input', saveTix);
+document.getElementById('eodDate').addEventListener('change', loadTix);
 document.getElementById('eodDate').addEventListener('change', renderEodReport);
 document.getElementById('eodRecalcBtn').addEventListener('click', renderEodReport);
 document.getElementById('eodTogglePreview').addEventListener('click', (e) => {
@@ -1118,6 +1256,16 @@ async function fetchSheetValues(sheetName){
   }
   const json = await res.json();
   return json.values || [];
+}
+
+// The tab was renamed from 'CLAIMS WH' to 'CLAIMS WH (Wrong Fulfillment)': try each known name so a rename never stops the refresh again
+async function fetchSheetValuesAny(names){
+  let lastErr = null;
+  for(const nm of names){
+    try{ return await fetchSheetValues(nm); }
+    catch(e){ lastErr = e; if(!/\(400\)|\(404\)/.test(String(e.message))) throw e; }
+  }
+  throw lastErr || new Error('Sheet not found: ' + names.join(' / '));
 }
 
 function rowsFromValuesGrid(grid, headerRowIndex){
@@ -1213,10 +1361,34 @@ async function doRefresh(){
     PAYLOAD.confirmedClaims.forEach(r => { if(r.creditNote) ccLinkLookup[r.id] = r.creditNote; });
 
     const [whGrid, ccGrid, lmGrid] = await Promise.all([
-      fetchSheetValues('CLAIMS WH'),
+      fetchSheetValuesAny(['CLAIMS WH (Wrong Fulfillment)', 'CLAIMS WH']),
       fetchSheetValues('CONFIRMED CLAIMS'),
       fetchSheetValues('CLAIMS LM')
     ]);
+    // Collected Date lives on 'CLAIMS LM (Auto)' (col O); a failure here must not break the refresh
+    try{
+      const autoGrid = await fetchSheetValues("'CLAIMS LM (Auto)'");
+      lmCollectedAuto = buildLmCollectedFromAuto(autoGrid);
+    }catch(e){ console.warn('CLAIMS LM (Auto) not loaded:', e); }
+
+    let dmNote = '';
+    try{
+      const dmGrid = await fetchSheetValuesAny([DM_SHEET]);
+      const built = buildDmFromGrid(dmGrid);
+      let irL = {}, phL = {}, icL = {};
+      try{
+        const lastRow = Math.max(...built.raw.map(r => r.gi + 1), 2);
+        [irL, phL, icL] = await Promise.all([
+          fetchColumnLinks(DM_SHEET, built.irCol, lastRow), fetchColumnLinks(DM_SHEET, built.photoCol, lastRow), fetchColumnLinks(DM_SHEET, built.irClaimsCol, lastRow) ]);
+        built.raw.forEach(r => { if(irL[r.gi]) r.ir = irL[r.gi]; if(phL[r.gi]) r.photo = phL[r.gi]; if(icL[r.gi]) r.irClaimsUrl = icL[r.gi]; });
+      }catch(e){ console.warn('Inventory Variance links not read:', e); }
+      ivHeaders = built.headers;
+      ivRows = built.table.map(t => { const l = {}; if(built.irCol >= 0 && irL[t.gi]) l[built.irCol] = irL[t.gi]; if(built.photoCol >= 0 && phL[t.gi]) l[built.photoCol] = phL[t.gi]; if(built.irClaimsCol >= 0 && icL[t.gi]) l[built.irClaimsCol] = icL[t.gi]; return { gi: t.gi, c: t.c, l }; });
+      try{ localStorage.setItem('claimsIvCache1', JSON.stringify({ headers: ivHeaders, rows: ivRows })); }catch(e){ console.warn('Inventory Variance cache not saved:', e); }
+      dmData = groupDm(built.raw); dmWindow = built.window;
+      try{ localStorage.setItem('claimsDmCache2', JSON.stringify({rows: dmData, window: dmWindow})); }catch(e){}
+      dmLoadError = ''; dmNote = `, ${dmData.length} damage-by-WH incidents`;
+    }catch(e){ console.warn('Inventory Variance not loaded:', e); dmLoadError = String(e && e.message || e).slice(0,140); dmNote = ' (Inventory Variance not loaded: ' + dmLoadError.slice(0,90) + ')'; }
 
     const whRows = rowsFromValuesGrid(whGrid, 1).filter(r => r['Claim ID under Ticket#'] || r['Order Number']);
     const ccRows = rowsFromValuesGrid(ccGrid, 1).filter(r => r['Claim ID under Ticket#'] || r['Order Number']);
@@ -1233,9 +1405,10 @@ async function doRefresh(){
     renderTracker();
     renderConfirmed();
     renderLm();
+    renderDamage();
     renderEodReport();
     populateFilters();
-    updateConnectStatus(`✓ Refreshed — ${whData.length} incidents, ${ccData.length} confirmed claims, ${lmData.length} LM claims live.`, 'var(--teal)');
+    updateConnectStatus(`✓ Refreshed — ${whData.length} incidents, ${ccData.length} confirmed claims, ${lmData.length} LM claims${dmNote} live.`, 'var(--teal)');
   }catch(err){
     updateConnectStatus('✗ Refresh failed: ' + err.message, 'var(--red)');
   }finally{
@@ -1265,6 +1438,102 @@ document.getElementById('googleSignInBtn').addEventListener('click', () => {
     });
   }
   googleTokenClient.requestAccessToken();
+});
+
+// ---- EOD: pull the selected day's Sent emails into Accomplishments ----
+// Read-only Gmail access, requested only when this button is clicked. Email content is
+// fetched live into this browser tab; it is never stored in the page or sent anywhere else.
+let gmailTokenClient = null;
+function gmailStatus(msg, color){
+  const el = document.getElementById('eodGmailStatus');
+  el.textContent = msg; el.style.color = color || 'var(--stamp)';
+}
+function b64urlDecode(str){
+  const b = str.replace(/-/g,'+').replace(/_/g,'/');
+  const bin = atob(b + '='.repeat((4 - b.length % 4) % 4));
+  try{ return decodeURIComponent(bin.split('').map(c => '%' + c.charCodeAt(0).toString(16).padStart(2,'0')).join('')); }
+  catch(e){ return bin; }
+}
+function gmailPlainBody(payload){
+  if(!payload) return '';
+  if(payload.mimeType === 'text/plain' && payload.body && payload.body.data) return b64urlDecode(payload.body.data);
+  for(const part of (payload.parts || [])){ const t = gmailPlainBody(part); if(t) return t; }
+  return '';
+}
+function gmailHeader(msg, name){
+  const h = ((msg.payload || {}).headers || []).find(x => x.name.toLowerCase() === name.toLowerCase());
+  return h ? h.value : '';
+}
+async function loadSentEmailsForDate(token, dateStr){
+  const start = new Date(dateStr + 'T00:00:00');           // local (Manila) day
+  const end = new Date(start.getTime() + 24*3600*1000);
+  const q = `in:sent after:${Math.floor(start/1000)} before:${Math.floor(end/1000)}`;
+  const api = 'https://gmail.googleapis.com/gmail/v1/users/me/';
+  const auth = { headers: { 'Authorization': 'Bearer ' + token } };
+  const lr = await fetch(api + 'messages?maxResults=50&q=' + encodeURIComponent(q), auth);
+  if(!lr.ok) throw new Error('Gmail API error (' + lr.status + '): ' + (await lr.text()).slice(0,160));
+  const ids = ((await lr.json()).messages || []).map(m => m.id);
+  const msgs = await Promise.all(ids.map(async id => {
+    const r = await fetch(api + 'messages/' + id + '?format=full', auth);
+    return r.ok ? r.json() : null;
+  }));
+  return msgs.filter(Boolean).sort((a,b) => Number(a.internalDate) - Number(b.internalDate));
+}
+function buildAccomplishmentsFromEmails(msgs){
+  const cn = [];          // credit note requests found in "Final Claims Variance" mails
+  const other = [];
+  msgs.forEach(m => {
+    const subj = gmailHeader(m, 'Subject').replace(/\s+/g,' ').trim();
+    const body = gmailPlainBody(m.payload);
+    const amt = body.match(/Credit\s*Note\s*amounting\s*to[^\d]{0,16}([\d,]+\.\d{2})/i);
+    if(/final claims variance/i.test(subj) && amt){
+      const agency = subj.split(/\s[-–]\s/)[0].trim().toUpperCase();
+      cn.push({ agency, amount: parseFloat(amt[1].replace(/,/g,'')) });
+    } else if(subj){
+      other.push(subj);
+    }
+  });
+  const lines = [];
+  if(cn.length){
+    lines.push('Sent Final Claims Variance for Credit Note request.', '');
+    let tot = 0;
+    cn.forEach(c => { tot += c.amount; lines.push(`${c.agency}: ${fmtPHP(c.amount)}`); });
+    lines.push(`Total Credit Note Request: ${fmtPHP(tot)}`);
+  }
+  if(other.length){
+    if(lines.length) lines.push('');
+    other.forEach(t => lines.push('Sent: ' + t));
+  }
+  return lines.join('\n');
+}
+document.getElementById('eodGmailBtn').addEventListener('click', () => {
+  if(!window.google || !google.accounts || !google.accounts.oauth2){
+    gmailStatus('Google Sign-In library still loading — try again in a moment.', 'var(--red)'); return;
+  }
+  const dateStr = document.getElementById('eodDate').value || todayLocalStr();
+  if(!gmailTokenClient){
+    gmailTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: 'https://www.googleapis.com/auth/gmail.readonly',
+      callback: async (resp) => {
+        if(resp.error){ gmailStatus('Gmail access failed: ' + resp.error, 'var(--red)'); return; }
+        try{
+          gmailStatus('Reading your Sent emails…');
+          const msgs = await loadSentEmailsForDate(resp.access_token, document.getElementById('eodDate').value || todayLocalStr());
+          const ta = document.getElementById('eodAccomplishments');
+          if(msgs.length === 0){
+            gmailStatus('No sent emails found for ' + (document.getElementById('eodDate').value) + '.', 'var(--stamp)');
+            return;
+          }
+          const text = buildAccomplishmentsFromEmails(msgs);
+          ta.value = ta.value.trim() ? (ta.value.trim() + '\n\n' + text) : text;
+          gmailStatus('✓ Added ' + msgs.length + ' sent email(s). Review and edit before copying.', 'var(--teal)');
+        }catch(err){ gmailStatus('✗ ' + err.message, 'var(--red)'); }
+      }
+    });
+  }
+  gmailStatus('Waiting for Google permission…');
+  gmailTokenClient.requestAccessToken();
 });
 
 document.getElementById('refreshBtn').addEventListener('click', () => {
@@ -1384,6 +1653,348 @@ document.getElementById('saveModal').addEventListener('click', async () => {
   document.querySelector('.tab[data-view="tracker"]').click();
 });
 
+// ---- Claims Damage by WH ----------------------------------------------------
+// Columns are found by the START of their header text (the sheet headers are long and may change slightly).
+const DM_COLS = {
+  date:'date escalated', wh:'damage by warehouse', email:'email address', ref:'reference code', origin:'origin', brand:'brand',
+  order:'asn', sku:'actual sku', product:'product name', reason:'reason for', condition:'item condition', photo:'photo/video',
+  qty:'affected quantity', age:'age in quarantine', disposition:'status on disposition', resolution:'status on resolution',
+  cs:'cs remarks', resolved:'date resolved', ir:'ir link', unitCost:'unit cost',
+  reported:'date actually reported', win72:'status of 72h', claimsRemarks:'claims remarks', claimable:'claimable amount',
+  share:'amount divided', chargeTo:'charge to', irClaims:'ir link from claims'
+};
+const DM_SHEET = 'Inventory Variance';   // tab in the Claims Consolidated Report Cabuyao spreadsheet
+function dmNum(v){ const t = String(v === null || v === undefined ? '' : v).replace(/[^0-9.\-]/g, ''); if(t === '' || t === '-' || t === '.') return null; const n = parseFloat(t); return isNaN(n) ? null : n; }
+// claim value: CLAIMABLE AMOUNT of the incident (falls back to unit cost x qty)
+function dmValue(r){
+  if(r.claimable !== null && r.claimable !== undefined) return r.claimable;
+  return (r.unitCost === null || r.unitCost === undefined || r.qty === null || r.qty === undefined) ? null : r.unitCost * r.qty;
+}
+// every row in the Inventory Variance tab is a claim ('Damage by Warehouse (yes/no)' is only a filter now)
+function isDmClaim(r){ return true; }
+function dmNorm(h){ return String(h || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function buildDmFromGrid(grid){
+  const hdr = (grid[0] || []).map(dmNorm);
+  const ix = {};
+  Object.keys(DM_COLS).forEach(k => { ix[k] = hdr.findIndex(h => h && h.indexOf(DM_COLS[k]) === 0); });
+  if(ix.date < 0 && ix.brand < 0) throw new Error("couldn't find the 'DATE ESCALATED' / 'BRAND' headers in row 1");
+  // the tab shows only the dates between its Start date / End date cells (to the right of the table)
+  let win = null;
+  for(let r = 0; r < Math.min(grid.length, 6); r++){
+    const row = grid[r] || [];
+    for(let c = 0; c < row.length; c++){
+      const v = dmNorm(row[c]);
+      if(v.indexOf('start date') === 0){ win = win || {}; win.start = dateStr(row[c+1]); }
+      if(v.indexOf('end date') === 0){ win = win || {}; win.end = dateStr(row[c+1]); }
+    }
+  }
+  const get = (row, k) => (ix[k] >= 0 && row[ix[k]] !== undefined && row[ix[k]] !== null) ? String(row[ix[k]]).trim() : '';
+  const kept = grid.map((r, gi) => ({ r, gi })).slice(1).filter(o => (o.r || []).length && (get(o.r,'date') || get(o.r,'brand') || get(o.r,'order')));
+  const rows = kept.map(o => { const r = o.r; return {
+    gi: o.gi,
+    date: dateStr(get(r,'date')), wh: get(r,'wh'), email: get(r,'email'), ref: get(r,'ref'), origin: get(r,'origin'),
+    brand: get(r,'brand'), order: get(r,'order'), sku: get(r,'sku'), product: get(r,'product'), reason: get(r,'reason'),
+    condition: get(r,'condition'), photo: get(r,'photo'), qty: dmNum(get(r,'qty')), age: dmNum(get(r,'age')), unitCost: dmNum(get(r,'unitCost')),
+    disposition: get(r,'disposition'), resolution: get(r,'resolution'), cs: get(r,'cs'), resolved: dateStr(get(r,'resolved')), ir: get(r,'ir'),
+    reported: dateStr(get(r,'reported')), win72: get(r,'win72'), claimsRemarks: get(r,'claimsRemarks'), claimable: dmNum(get(r,'claimable')),
+    share: dmNum(get(r,'share')), chargeTo: get(r,'chargeTo'), irClaims: get(r,'irClaims'), irClaimsUrl: ''
+  }; });
+  const headers = (grid[0] || []).map(h => String(h || '').replace(/\s+/g, ' ').trim());
+  let nCols = headers.length; while(nCols > 0 && !headers[nCols - 1]) nCols--;
+  const table = kept.map(o => ({ gi: o.gi, c: Array.from({ length: nCols }, (_, k) => (o.r[k] === undefined || o.r[k] === null) ? '' : String(o.r[k]).trim()) }));
+  return { raw: rows, window: win, irCol: ix.ir, photoCol: ix.photo, irClaimsCol: ix.irClaims, headers: headers.slice(0, nCols), table };
+}
+// The sheet repeats each incident once per agency it is charged to (the amount is divided between them).
+// Merge those rows back into ONE incident so counts and totals are not multiplied.
+function groupDm(raw){
+  const seen = {}, out = [];
+  raw.slice().sort((a,b) => a.gi - b.gi).forEach(r => {
+    const key = [r.date, r.ref, r.sku, r.product, r.qty, r.reason, r.ir, r.unitCost, r.claimable].join('|');
+    const ag = String(r.chargeTo || '').trim().toUpperCase();
+    let g = seen[key];
+    if(!g || (ag && g._ag[ag])){
+      g = Object.assign({}, r, { agencies: [], _ag: {} });
+      seen[key] = g; out.push(g);
+    }
+    if(ag){ g._ag[ag] = true; g.agencies.push({ name: r.chargeTo, share: r.share, label: r.irClaims, url: r.irClaimsUrl || '' }); }
+  });
+  out.forEach(g => { delete g._ag; });
+  out.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+  return out;
+}
+
+// Links attached to a cell (hyperlink / smart chip / part of the text) are NOT in the plain values - read them from the grid data.
+function colLetter(i){ let s = ''; i = i + 1; while(i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function cellLink(cell){
+  if(!cell) return '';
+  if(cell.hyperlink) return cell.hyperlink;
+  const runs = cell.textFormatRuns || [];
+  for(const t of runs){ if(t.format && t.format.link && t.format.link.uri) return t.format.link.uri; }
+  const chips = cell.chipRuns || [];
+  for(const c of chips){ const u = c.chip && c.chip.richLinkProperties && c.chip.richLinkProperties.uri; if(u) return u; }
+  const v = String(cell.formattedValue || '');
+  const m = v.match(/https?:\/\/\S+/);
+  return m ? m[0] : '';
+}
+async function fetchColumnLinks(sheetName, colIdx, lastRow){
+  if(colIdx === undefined || colIdx < 0) return {};
+  const L = colLetter(colIdx);
+  const range = encodeURIComponent(`'${sheetName}'!${L}1:${L}${lastRow}`);
+  const fields = encodeURIComponent('sheets(data(rowData(values(formattedValue,hyperlink,textFormatRuns(format(link)),chipRuns(chip(richLinkProperties(uri)))))))');
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}?ranges=${range}&includeGridData=true&fields=${fields}`;
+  const res = await fetch(url, { headers: { 'Authorization': `Bearer ${googleAccessToken}` } });
+  if(!res.ok) throw new Error(`Sheets API error (${res.status}) reading links`);
+  const json = await res.json();
+  const rd = (((json.sheets || [])[0] || {}).data || [])[0];
+  const out = {};
+  ((rd && rd.rowData) || []).forEach((row, i) => { const u = cellLink((row.values || [])[0]); if(u) out[i] = u; });
+  return out;
+}
+function dmEsc(v){ return String(v === null || v === undefined ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dmLink(u){
+  const t = String(u || '').trim();
+  if(/^https?:\/\//i.test(t)) return `<a href="${dmEsc(t)}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline;font-family:'IBM Plex Mono',monospace;font-size:11px;">View ↗</a>`;
+  return t ? `<span style="font-size:11px;">${dmEsc(t)}</span>` : '<span style="color:var(--stamp);font-size:11px;">—</span>';
+}
+function dmAgencyNames(r){ return (r.agencies || []).map(a => String(a.name || '').trim().toUpperCase()).filter(Boolean); }
+function ivIdx(prefix){ return ivHeaders.findIndex(h => dmNorm(h).indexOf(prefix) === 0); }
+function ivVal(row, i){ if(i < 0) return ''; const v = row.c[i]; return v === undefined || v === null ? '' : String(v); }
+function getFilteredIvRows(){
+  const q = document.getElementById('dmSearch').value.toLowerCase();
+  const brand = document.getElementById('dmBrandFilter').value;
+  const rem = document.getElementById('dmResFilter').value;
+  const ch = document.getElementById('dmAgencyFilter').value.toUpperCase();
+  const whf = document.getElementById('dmWhFilter').value;
+  const iB = ivIdx('brand'), iR = ivIdx('claims remarks'), iC = ivIdx('charge to'), iW = ivIdx('damage by warehouse');
+  return ivRows.filter(row => {
+    const w = ivVal(row, iW);
+    if(whf === 'yes' && !/^y/i.test(w)) return false;
+    if(whf === 'no' && /^y/i.test(w)) return false;
+    if(brand && ivVal(row, iB).toLowerCase() !== brand.toLowerCase()) return false;
+    if(rem && ivVal(row, iR).toLowerCase() !== rem.toLowerCase()) return false;
+    if(ch && ivVal(row, iC).toUpperCase() !== ch) return false;
+    if(q && !row.c.join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function populateIvFilters(){
+  const bSel = document.getElementById('dmBrandFilter'), rSel = document.getElementById('dmResFilter'), aSel = document.getElementById('dmAgencyFilter');
+  const bv = bSel.value, rv = rSel.value, av = aSel.value;
+  bSel.innerHTML = '<option value="">All brands</option>';
+  rSel.innerHTML = '<option value="">All claims remarks</option>';
+  aSel.innerHTML = '<option value="">All charged to</option>';
+  const add = (sel, vals) => vals.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
+  const uniq = i => { if(i < 0) return []; const m = {}; ivRows.forEach(r => { const v = ivVal(r, i); if(v && !m[v.toLowerCase()]) m[v.toLowerCase()] = v; }); return Object.keys(m).sort().map(k => m[k]); };
+  add(bSel, uniq(ivIdx('brand'))); add(rSel, uniq(ivIdx('claims remarks'))); add(aSel, uniq(ivIdx('charge to')));
+  bSel.value = bv; rSel.value = rv; aSel.value = av;
+}
+function ivCellHtml(row, i){
+  const v = ivVal(row, i), url = row.l && row.l[i];
+  if(url) return `<a href="${dmEsc(url)}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline;font-size:11px;">${dmEsc(v && !/^https?:\/\//i.test(v) ? v : 'View')} ↗</a>`;
+  if(/^https?:\/\//i.test(v)) return dmLink(v);
+  return v ? dmEsc(v) : '<span style="color:var(--stamp);">—</span>';
+}
+function renderDamage(){
+  populateIvFilters();
+  document.getElementById('dmHead').innerHTML = ivHeaders.map(h => `<th>${dmEsc(h)}</th>`).join('');
+  const filtered = getFilteredIvRows();
+  const iS = ivIdx('amount divided');
+  const total = iS < 0 ? 0 : filtered.reduce((t, r) => t + (dmNum(ivVal(r, iS)) || 0), 0);
+  document.getElementById('dmCount').textContent = ivRows.length
+    ? `${filtered.length} of ${ivRows.length} rows in Inventory Variance (as in the sheet, one row per agency charge)${iS >= 0 ? ' · total amount divided ' + fmtPHP(total) : ''}`
+    : 'No data yet — click "Sign in with Google", then "Refresh from sheet" to load Inventory Variance.';
+  const tbody = document.getElementById('dmTableBody');
+  tbody.innerHTML = '';
+  filtered.slice(0, 1500).forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = ivHeaders.map((h, i) => `<td>${ivCellHtml(row, i)}</td>`).join('');
+    tbody.appendChild(tr);
+  });
+}
+['dmSearch','dmBrandFilter','dmResFilter','dmWhFilter','dmAgencyFilter'].forEach(id => document.getElementById(id).addEventListener('input', renderDamage));
+document.getElementById('downloadDmBtn').addEventListener('click', () => {
+  const rows = getFilteredIvRows();
+  downloadCsv(`inventory_variance_${todayLocalStr()}.csv`, ivHeaders, rows.map(r => ivHeaders.map((h, i) => (r.l && r.l[i]) ? r.l[i] : ivVal(r, i))));
+});
+
+
+// ---- Dashboard: Damage by WH Summary (Inventory Variance) ----
+function renderDmSummary(){
+  const ids = ['Total','Valid','Invest','Rejected','Missed'];
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  if(!dmData.length){
+    ids.forEach(k => { set('dmKpi' + k, '—'); });
+    set('dmKpiTotalAmt', dmLoadError ? ('Hindi na-load: ' + dmLoadError) : 'Sign in & i-click ang Refresh from sheet para ma-load ang Inventory Variance');
+    ['ValidAmt','InvestAmt','RejectedPct','MissedPct'].forEach(k => set('dmKpi' + k, ''));
+    return;
+  }
+  const norm = r => String(r.claimsRemarks || '').toLowerCase();
+  const sum = rows => rows.reduce((t, r) => t + (dmValue(r) || 0), 0);
+  const total = dmData.length;
+  const valid = dmData.filter(r => norm(r).indexOf('valid') === 0);
+  const invest = dmData.filter(r => norm(r).indexOf('under investigation') === 0);
+  const rejected = dmData.filter(r => /reject|disput/.test(norm(r)));
+  const missed = dmData.filter(r => /^missed/i.test(r.win72 || ''));
+  const pct = n => total ? Math.round(n / total * 100) + '% of total' : '';
+  set('dmKpiTotal', total); set('dmKpiTotalAmt', fmtPHP(sum(dmData)));
+  set('dmKpiValid', valid.length); set('dmKpiValidAmt', fmtPHP(sum(valid)));
+  set('dmKpiInvest', invest.length); set('dmKpiInvestAmt', fmtPHP(sum(invest)));
+  set('dmKpiRejected', rejected.length); set('dmKpiRejectedPct', pct(rejected.length) + (rejected.length ? ' · ' + fmtPHP(sum(rejected)) : ''));
+  set('dmKpiMissed', missed.length); set('dmKpiMissedPct', pct(missed.length));
+}
+
+// ---- Dashboard: breakdown per claim type (Claims WH / Claims LM / Inventory Variance) ----
+function bkGroup(items, topN){
+  // items: [{k, amt}] -> [{label,count,amount}] biggest first. Spelling/case variants ("Lost"/"LOST", "Mood Food"/"Moodfood") are merged;
+  // the long tail is folded into "Others".
+  const m = {};
+  items.forEach(it => {
+    const raw = String(it.k === null || it.k === undefined ? '' : it.k).trim() || '(blank)';
+    const key = raw === '(blank)' ? raw : (raw.toLowerCase().replace(/[^a-z0-9]+/g, '') || raw.toLowerCase());
+    if(!m[key]) m[key] = { label: raw, count: 0, amount: 0, forms: {} };
+    const g = m[key];
+    g.count += 1; g.amount += it.amt || 0;
+    g.forms[raw] = (g.forms[raw] || 0) + 1;
+    if(g.forms[raw] > g.forms[g.label]) g.label = raw;   // show the most common spelling
+  });
+  let a = Object.values(m).sort((x, y) => y.count - x.count || y.amount - x.amount);
+  if(topN && a.length > topN){
+    const rest = a.slice(topN);
+    a = a.slice(0, topN);
+    a.push({ label: `Others (${rest.length})`, count: rest.reduce((t, x) => t + x.count, 0), amount: rest.reduce((t, x) => t + x.amount, 0) });
+  }
+  return a;
+}
+function bkCard(title, list, total, color){
+  if(!list.length) return `<div class="bk-card"><div class="bk-title">${dmEsc(title)}</div><div style="font-size:12px;color:var(--stamp);">No data</div></div>`;
+  const max = Math.max(...list.map(x => x.count), 1);
+  const rows = list.map(x => `<div class="bk-row" title="${dmEsc(x.label)}">
+      <span class="bk-label">${dmEsc(x.label)}</span>
+      <span class="bk-bar"><i style="width:${Math.max(3, Math.round(x.count / max * 100))}%;background:${color};"></i></span>
+      <span class="bk-num">${x.count} <span style="color:var(--stamp);">(${total ? Math.round(x.count / total * 100) : 0}%)</span><small>${fmtPHP(x.amount)}</small></span>
+    </div>`).join('');
+  return `<div class="bk-card"><div class="bk-title">${dmEsc(title)}</div>${rows}</div>`;
+}
+function bkPanel(name, color, rows, amtFn, cards, emptyMsg){
+  const total = rows.length;
+  const amount = rows.reduce((t, r) => t + (amtFn(r) || 0), 0);
+  const body = total
+    ? `<div class="bk-grid">${cards.map(c => bkCard(c.title, c.list, c.total !== undefined ? c.total : total, color)).join('')}</div>`
+    : `<div style="padding:14px;font-size:12px;color:var(--stamp);">${dmEsc(emptyMsg || 'No data')}</div>`;
+  return `<div class="bk-panel"><div class="bk-head" style="border-left-color:${color};">
+      <span class="bk-name" style="color:${color};">${dmEsc(name)}</span><span class="bk-tot">${total}</span>
+      <span class="bk-sub">claims · ${fmtPHP(amount)}</span></div>${body}</div>`;
+}
+function renderBreakdown(sets){
+  const el = document.getElementById('bkPanels');
+  if(!el) return;
+  sets = sets || computeCompare();
+  const wh = sets[0], lm = sets[1], dm = sets[2];
+  const ivAgencies = [];
+  dm.rows.forEach(r => {
+    const list = (r.agencies && r.agencies.length) ? r.agencies : [{ name: r.chargeTo || '', share: dmValue(r) }];
+    list.forEach(a => ivAgencies.push({ k: String(a.name || '').trim().toUpperCase(), amt: a.share || 0 }));
+  });
+  el.innerHTML =
+    bkPanel('Claims WH (Wrong Fulfilment)', wh.color, wh.rows, r => r.estCost, [
+      { title: 'By status', list: bkGroup(wh.rows.map(r => ({ k: r.currentStatus, amt: r.estCost })), 8) },
+      { title: 'By agency', list: bkGroup(wh.rows.filter(r => r.agency !== 'All').map(r => ({ k: r.agency, amt: r.estCost })), 8) },
+      { title: 'By incident type', list: bkGroup(wh.rows.map(r => ({ k: r.incidentType, amt: r.estCost })), 8) },
+      { title: 'Top brands', list: bkGroup(wh.rows.map(r => ({ k: r.brand, amt: r.estCost })), 8) }
+    ]) +
+    bkPanel('Claims LM', lm.color, lm.rows, r => r.declaredValue, [
+      { title: 'By claims status', list: bkGroup(lm.rows.map(r => ({ k: r.claimsStatus, amt: r.declaredValue })), 8) },
+      { title: 'By 3PL', list: bkGroup(lm.rows.map(r => ({ k: r.lm3pl, amt: r.declaredValue })), 8) },
+      { title: 'By escalation', list: bkGroup(lm.rows.map(r => ({ k: r.escalation, amt: r.declaredValue })), 8) },
+      { title: 'Top brands', list: bkGroup(lm.rows.map(r => ({ k: r.brand, amt: r.declaredValue })), 8) }
+    ]) +
+    bkPanel('Inventory Variance (Claims Damage by WH)', dm.color, dm.rows, r => dmValue(r), [
+      { title: 'By claims remarks', list: bkGroup(dm.rows.map(r => ({ k: r.claimsRemarks, amt: dmValue(r) })), 8) },
+      { title: 'Charged to (agency share)', list: bkGroup(ivAgencies, 8), total: ivAgencies.length },
+      { title: 'By reason', list: bkGroup(dm.rows.map(r => ({ k: r.reason, amt: dmValue(r) })), 8) },
+      { title: 'Top brands', list: bkGroup(dm.rows.map(r => ({ k: r.brand, amt: dmValue(r) })), 8) }
+    ], dmData.length ? 'No Inventory Variance claims in 2026.' : 'Sign in & Refresh to load Inventory Variance.');
+  document.getElementById('bkNote').textContent =
+    '2026 claims. Each list shows the number of claims (with % of that claim type) and the peso amount. WH = estimated cost, LM = declared value, Inventory Variance = claimable amount (one claim per incident; "Charged to" counts each agency it is split with).';
+}
+
+// ---- Dashboard: which claim type is biggest? ----
+function computeCompare(){
+  const yr = r => /^2026/.test(r || '');
+  const sets = [
+    { key:'wh', label:'Claims WH (Wrong Fulfilment)', color:'#24D467', rows: whData.filter(r => yr(r.dateReported)), date: r => r.dateReported, amt: r => r.estCost || 0 },
+    { key:'lm', label:'Claims LM', color:'#5AC3FF', rows: lmData.filter(r => yr(r.escalationDate)), date: r => r.escalationDate, amt: r => r.declaredValue || 0 },
+    { key:'dm', label:'Claims Damage by WH', color:'#F2B84D', rows: dmData.filter(r => isDmClaim(r) && yr(r.date)), date: r => r.date, amt: r => dmValue(r) || 0 }
+  ];
+  sets.forEach(x => { x.count = x.rows.length; x.amount = x.amt ? x.rows.reduce((s,r) => s + x.amt(r), 0) : null; });
+  return sets;
+}
+function renderCompare(){
+  const sets = computeCompare();
+  const total = sets.reduce((s,x) => s + x.count, 0);
+  const top = sets.slice().sort((a,b) => b.count - a.count)[0];
+  const pctOf = x => total ? Math.round(x.count / total * 100) + '% of all claims' : '';
+  sets.forEach(x => {
+    const id = {wh:'cmpWh', lm:'cmpLm', dm:'cmpDm'}[x.key];
+    const loaded = x.key !== 'dm' || dmData.length > 0;
+    document.getElementById(id + 'Count').innerHTML = loaded ? x.count + (total ? ' <span style="font-size:0.6em;opacity:.85;">· ' + Math.round(x.count / total * 100) + '%</span>' : '') : '—';
+    const amt = fmtPHP(x.amount) + (x.key === 'dm' ? ' (claimable amount)' : '');
+    document.getElementById(id + 'Sub').textContent = loaded ? `${pctOf(x)} · ${amt}` : 'Sign in & Refresh to load';
+    document.getElementById(id + 'Count').style.color = (loaded && total && x === top) ? 'var(--gold)' : '';
+  });
+  const winTxt = dmWindow && (dmWindow.start || dmWindow.end) ? ` Damage by WH only covers ${dmWindow.start || '?'} to ${dmWindow.end || '?'} (the date range set in that tab).` : '';
+  document.getElementById('cmpNote').textContent = (dmData.length && total ? `Most claims: ${top.label} (${top.count} of ${total}). Highest amount: ${(sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).label} (${fmtPHP((sets.slice().sort((p, q) => (q.amount || 0) - (p.amount || 0))[0]).amount)}).` : 'Counts are 2026 claims by escalation / reported date.') + ' Damage by WH = incidents from the Inventory Variance tab (rows split per agency are merged into one).' + winTxt;
+
+  destroyChart('cmpTotal');
+  _charts.cmpTotal = new Chart(document.getElementById('cmpTotalChart'), {
+    type:'bar',
+    data:{ labels: sets.map(x => x.label), datasets:[{ data: sets.map(x => x.count), backgroundColor: sets.map(x => x.color), borderRadius:4 }] },
+    options:{ indexAxis:'y', responsive:true, plugins:{ legend:{display:false},
+      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ family:"'IBM Plex Mono', monospace", size:12, weight:'600' }, formatter: v => v + (total ? ' (' + Math.round(v / total * 100) + '%)' : '') } },
+      layout:{ padding:{ right:80 } },
+      scales:{ x:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} }, y:{ grid:{display:false} } } }
+  });
+
+  // amount comparison + side-by-side table
+  const totalAmt = sets.reduce((t, x) => t + (x.amount || 0), 0);
+  const topAmt = sets.slice().sort((a, b) => (b.amount || 0) - (a.amount || 0))[0];
+  destroyChart('cmpAmount');
+  _charts.cmpAmount = new Chart(document.getElementById('cmpAmountChart'), {
+    type:'bar',
+    data:{ labels: sets.map(x => x.label), datasets:[{ data: sets.map(x => Math.round((x.amount || 0) * 100) / 100), backgroundColor: sets.map(x => x.color), borderRadius:4 }] },
+    options:{ indexAxis:'y', responsive:true, plugins:{ legend:{display:false},
+      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ family:"'IBM Plex Mono', monospace", size:12, weight:'600' }, formatter: v => '₱' + Number(v).toLocaleString('en-US', {maximumFractionDigits:0}) + (totalAmt ? ' (' + Math.round(v / totalAmt * 100) + '%)' : '') } },
+      layout:{ padding:{ right:130 } },
+      scales:{ x:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} }, y:{ grid:{display:false} } } }
+  });
+  const tb = document.getElementById('cmpTableBody');
+  tb.innerHTML = sets.map(x => {
+    const byMonth = {};
+    x.rows.forEach(r => { const d = (x.date(r) || '').slice(0,7); if(d) byMonth[d] = (byMonth[d] || 0) + 1; });
+    const best = Object.entries(byMonth).sort((a, b) => b[1] - a[1])[0];
+    const loaded = x.key !== 'dm' || dmData.length > 0;
+    const crown = (k) => k ? ' <span style="color:var(--gold);">★</span>' : '';
+    return `<tr><td><span class="dot" style="background:${x.color};display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;"></span>${dmEsc(x.label)}</td>
+      <td>${loaded ? x.count : '—'}${crown(loaded && total && x === top)}</td><td>${loaded && total ? Math.round(x.count / total * 100) + '%' : '—'}</td>
+      <td>${loaded ? fmtPHP(x.amount) : '—'}${crown(loaded && totalAmt && x === topAmt)}</td><td>${loaded && totalAmt ? Math.round((x.amount || 0) / totalAmt * 100) + '%' : '—'}</td>
+      <td>${loaded && x.count ? fmtPHP((x.amount || 0) / x.count) : '—'}</td><td>${best ? best[0] + ' (' + best[1] + ')' : '—'}</td></tr>`;
+  }).join('') + `<tr><td colspan="7" style="color:var(--stamp);font-size:11px;">★ = highest. Counts and amounts are 2026 claims.</td></tr>`;
+
+  const monthSet = new Set();
+  sets.forEach(x => x.rows.forEach(r => { const d = x.date(r); if(d) monthSet.add(d.slice(0,7)); }));
+  const months = [...monthSet].sort();
+  destroyChart('cmpMonth');
+  _charts.cmpMonth = new Chart(document.getElementById('cmpMonthChart'), {
+    type:'bar',
+    data:{ labels: months, datasets: sets.map(x => ({ label: x.label, backgroundColor: x.color, borderRadius:3,
+      data: months.map(m => x.rows.filter(r => (x.date(r) || '').slice(0,7) === m).length) })) },
+    options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10.5} } },
+      datalabels:{ color:'#E8F0EA', anchor:'end', align:'end', font:{ size:10 }, formatter: (v, ctx) => { if(!(v > 0)) return ''; const mt = ctx.chart.data.datasets.reduce((t, d) => t + (d.data[ctx.dataIndex] || 0), 0); return v + ' (' + Math.round(v / mt * 100) + '%)'; } } },
+      scales:{ x:{ grid:{display:false} }, y:{ beginAtZero:true, grid:{color:'rgba(255,255,255,0.08)'} } } }
+  });
+  renderBreakdown(sets);
+}
+
 // ---- Init ----
 (async function init(){
   document.getElementById('snapshotDate').textContent = PAYLOAD.generatedAt;
@@ -1394,7 +2005,9 @@ document.getElementById('saveModal').addEventListener('click', async () => {
   renderTracker();
   renderConfirmed();
   renderLm();
+  renderDamage();
   document.getElementById('eodDate').value = todayLocalStr();
+  loadTix();
   renderEodReport();
 })();
 </script>
